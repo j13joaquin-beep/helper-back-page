@@ -8,13 +8,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebee;color:#101418;
 iframe{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0}
 iframe.v{inset:0;margin:auto;width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9}.dark{background:#101418}
 /* Sideways: the page turns the video itself, so it works with the phone's rotation lock on. The player gets the whole screen and fits the
-   picture in it as big as it goes with nothing cut off (Joaquin's choice: never crop). A phone that really turns does the same without the button. */
+   picture in it as big as it goes with nothing cut off (Joaquin's choice: never crop).
+   On long phones it stops 52px short of each end, inside the black strips, so the corner buttons never cover the player's own buttons. A phone that really turns does the same without the button. */
 .side{background:#000}
-@media (orientation:portrait){.side iframe.v{inset:50% auto auto 50%;margin:0;aspect-ratio:auto;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+@media (orientation:portrait){.side iframe.v{inset:50% auto auto 50%;margin:0;aspect-ratio:auto;width:min(100dvh,max(177.78vw,100dvh - 104px));height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
 @media (orientation:landscape){.dark{background:#000}.dark iframe.v{inset:0;margin:0;width:100%;height:100%;aspect-ratio:auto}#s{display:none!important}}
 #b i,#s i{transition:opacity .4s}.quiet #b i,.quiet #s i{opacity:0}
 #b,#s{all:unset;box-sizing:border-box;position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom)/2);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
-#s{left:calc(50% - 22px)!important}#s svg{transition:transform .2s}.side #s svg{transform:rotate(90deg)}
+#s{left:auto!important;right:4px}#s svg{transition:transform .2s}.side #s svg{transform:rotate(90deg)}
 #b i,#s i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #7d8791;box-sizing:border-box;box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(16,20,24,.34);background:linear-gradient(180deg,#fff 0,#dfe3e8 38%,#aab2bb 52%,#e6e9ed 74%,#fbfcfd 100%)}
 #b:active i,#s:active i{transform:scale(.92)}#b:focus-visible i,#s:focus-visible i{outline:3px solid #1f5bd8;outline-offset:2px}
 #m span{max-width:18em}#m{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center;background:#e9ebee}[hidden]{display:none!important}
