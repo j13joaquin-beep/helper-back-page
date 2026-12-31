@@ -7,13 +7,18 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#e9ebee;color:#101418;font:600 17px/1.45 system-ui,sans-serif}
 iframe{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0}
 iframe.v{inset:0;margin:auto;width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9}.dark{background:#101418}
-#b{all:unset;box-sizing:border-box;position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom)/2);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
-#b i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #7d8791;box-sizing:border-box;box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(16,20,24,.34);background:linear-gradient(180deg,#fff 0,#dfe3e8 38%,#aab2bb 52%,#e6e9ed 74%,#fbfcfd 100%)}
-#b:active i{transform:scale(.92)}#b:focus-visible i{outline:3px solid #1f5bd8;outline-offset:2px}
+/* Sideways: the video is turned by the page itself, so it works with the phone's rotation lock on. If the phone does turn the page, the video simply fills it. */
+@media (orientation:portrait){.side iframe.v{--w:min(177.78vw,100vh - 124px);inset:50% auto auto 50%;margin:0;width:var(--w);height:calc(var(--w)*.5625);transform:translate(-50%,-50%) rotate(90deg)}}
+@media (orientation:landscape){#s{display:none!important}}
+#b,#s{all:unset;box-sizing:border-box;position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom)/2);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#s{left:auto!important;right:4px}#s svg{transition:transform .2s}.side #s svg{transform:rotate(90deg)}
+#b i,#s i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #7d8791;box-sizing:border-box;box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(16,20,24,.34);background:linear-gradient(180deg,#fff 0,#dfe3e8 38%,#aab2bb 52%,#e6e9ed 74%,#fbfcfd 100%)}
+#b:active i,#s:active i{transform:scale(.92)}#b:focus-visible i,#s:focus-visible i{outline:3px solid #1f5bd8;outline-offset:2px}
 #m span{max-width:18em}#m{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center;background:#e9ebee}[hidden]{display:none!important}
 </style></head><body>
 <div id="m" hidden><span></span></div>
 <button id="b" aria-label="Back to Daily helper"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#101418" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></i></button>
+<button id="s" hidden aria-pressed="false" aria-label="Turn the video sideways"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#101418" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 21h6v-6M3 3l7 7M21 21l-7-7"/></svg></i></button>
 <script>
 // Address: #<page to show>&<page to go back to>, each URL-encoded. Only the sites below are shown in the frame; they all allow it.
 const HOSTS = ["3blue1brown.com", "amazonfutureengineer.com", "americanyawp.com", "archive.vcu.edu", "automatetheboringstuff.com", "avalon.law.yale.edu", "barronprize.org", "bowseat.org", "breakthroughjuniorchallenge.org", "broadbandmap.fcc.gov", "bryancameroneducationfoundation.org", "bwsi.mit.edu", "calculus.flippedmath.com", "cjsj.org", "coca-colascholarsfoundation.org", "code.org", "codingbat.com", "conrad.spacecenter.org", "coolidgescholars.org", "copyright.gov", "creativecommons.org", "cryptii.com", "csr.utexas.edu", "dellscholars.org", "desmos.com", "diamondchallenge.org", "docs.python.org", "dsl.richmond.edu", "elks.org", "en.wikipedia.org", "engineerteen.org", "envirothon.org", "falstad.com", "foldingathome.org", "futurecoder.io", "gapminder.org", "hsf.net", "jkcf.org", "kutasoftware.com", "ledascholars.org", "maa.org", "materovcompetition.org", "mathsisfun.com", "mites.mit.edu", "moralmachine.net", "mtsociety.org", "nationalgeographic.org", "ncase.me", "nosb.org", "nysacademy.org", "opensource.org", "openstax.org", "openstreetmap.org", "ophysics.com", "ourworldindata.org", "pewresearch.org", "phishingquiz.withgoogle.com", "physicsclassroom.com", "pythontutor.com", "seaturtleinc.org", "simr.stanford.edu", "solarcarchallenge.org", "squoosh.app", "ssp.org", "survivalofthebestfit.com", "terryfoundation.org", "thegatesscholarship.org", "thesca.org", "think.mit.edu", "tutorial.math.lamar.edu", "vamosscholars.org", "visualgo.net"], PHET = ["alpha-decay", "balloons-and-static-electricity", "bending-light", "beta-decay", "blackbody-spectrum", "build-a-nucleus", "calculus-grapher", "capacitor-lab-basics", "charges-and-fields", "circuit-construction-kit-dc", "coulombs-law", "diffusion", "energy-forms-and-changes", "faradays-electromagnetic-lab", "faradays-law", "gas-properties", "gases-intro", "generator", "geometric-optics", "john-travoltage", "magnet-and-compass", "magnets-and-electromagnets", "models-of-the-hydrogen-atom", "molecules-and-light", "ohms-law", "photoelectric-effect", "projectile-motion", "quantum-wave-interference", "resistance-in-a-wire", "rutherford-scattering", "states-of-matter", "wave-interference", "wave-on-a-string", "waves-intro"];
@@ -31,7 +36,8 @@ if (u) {
     const f = document.createElement('iframe'); f.title = 'YouTube video'; f.className = 'v'; f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin'; // the player refuses to run when it cannot see which site it is on
     f.src = 'https://www.youtube-nocookie.com/embed/' + (/^[\w-]{11}$/.test(id) ? id : 'videoseries') + '?playsinline=1&rel=0&autoplay=1' + (list ? '&list=' + list : '') + (at ? '&start=' + at : '');
-    document.body.classList.add('dark'); document.body.prepend(f);
+    document.body.classList.add('dark'); document.body.prepend(f); s.hidden = false;
+    s.onclick = () => s.setAttribute('aria-pressed', document.body.classList.toggle('side'));
   } else if (sim || HOSTS.includes(h)) {
     const f = document.createElement('iframe'); f.title = h; f.allow = 'fullscreen';
     f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals'); f.src = u.href; document.body.prepend(f);
