@@ -7,14 +7,14 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#e9ebee;color:#101418;font:600 17px/1.45 system-ui,sans-serif}
 iframe{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0}
 iframe.v{inset:0;margin:auto;width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9}.dark{background:#101418}
-/* Sideways: the page turns the video itself, so it works with the phone's rotation lock on. The button goes: full (covers every bit of the
-   screen, the picture's edges are cut off), whole (all of the picture, with the player's controls), upright. --l and --k are the long and short side. */
-.full,.whole{background:#000}.full iframe.v,.whole iframe.v{inset:50% auto auto 50%;margin:0;aspect-ratio:auto;--l:100dvh;--k:100vw;width:var(--l);height:var(--k);transform:translate(-50%,-50%) rotate(90deg)}
-.full iframe.v{--w:max(var(--l),var(--k)*1.7778);width:var(--w);height:calc(var(--w)*.5625)}
-@media (orientation:landscape){.dark iframe.v{inset:0;margin:0;width:100%;height:100%;aspect-ratio:auto}.full iframe.v,.whole iframe.v{inset:50% auto auto 50%;--l:100vw;--k:100dvh;transform:translate(-50%,-50%)}.whole iframe.v{width:var(--l);height:var(--k)}.full iframe.v{width:var(--w);height:calc(var(--w)*.5625)}}
+/* Sideways: the page turns the video itself, so it works with the phone's rotation lock on. The player gets the whole screen and fits the
+   picture in it as big as it goes with nothing cut off (Joaquin's choice: never crop). A phone that really turns does the same without the button. */
+.side{background:#000}
+@media (orientation:portrait){.side iframe.v{inset:50% auto auto 50%;margin:0;aspect-ratio:auto;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+@media (orientation:landscape){.dark{background:#000}.dark iframe.v{inset:0;margin:0;width:100%;height:100%;aspect-ratio:auto}#s{display:none!important}}
 #b i,#s i{transition:opacity .4s}.quiet #b i,.quiet #s i{opacity:0}
 #b,#s{all:unset;box-sizing:border-box;position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom)/2);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
-#s{left:calc(50% - 22px)!important}@media (orientation:landscape){#s{left:auto!important;right:4px;bottom:calc(50% - 22px)!important}}#s svg{transition:transform .2s}.full #s svg,.whole #s svg{transform:rotate(90deg)}
+#s{left:calc(50% - 22px)!important}#s svg{transition:transform .2s}.side #s svg{transform:rotate(90deg)}
 #b i,#s i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #7d8791;box-sizing:border-box;box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(16,20,24,.34);background:linear-gradient(180deg,#fff 0,#dfe3e8 38%,#aab2bb 52%,#e6e9ed 74%,#fbfcfd 100%)}
 #b:active i,#s:active i{transform:scale(.92)}#b:focus-visible i,#s:focus-visible i{outline:3px solid #1f5bd8;outline-offset:2px}
 #m span{max-width:18em}#m{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center;background:#e9ebee}[hidden]{display:none!important}
@@ -42,11 +42,8 @@ if (u) {
     document.body.classList.add('dark'); document.body.prepend(f); s.hidden = false;
     // The round buttons fade out while the video is sideways. Tapping the video or either corner brings them back; a tap on a faded one only shows it.
     const B = document.body.classList; let timer = 0;
-    const wake = () => { B.remove('quiet'); clearTimeout(timer); if (B.contains('full') || B.contains('whole') || innerWidth > innerHeight) timer = setTimeout(() => B.add('quiet'), 3000); };
-    s.onclick = () => {
-      const now = B.contains('full') ? 'full' : B.contains('whole') ? 'whole' : '', to = now === 'full' ? 'whole' : now === 'whole' && innerHeight >= innerWidth ? '' : 'full';
-      B.remove('full', 'whole'); if (to) B.add(to); s.setAttribute('aria-pressed', !!to); wake();
-    };
+    const wake = () => { B.remove('quiet'); clearTimeout(timer); if (B.contains('side') || innerWidth > innerHeight) timer = setTimeout(() => B.add('quiet'), 3000); };
+    s.onclick = () => { s.setAttribute('aria-pressed', B.toggle('side')); wake(); };
     addEventListener('click', e => { if (B.contains('quiet')) { e.stopPropagation(); wake(); } }, true);
     addEventListener('resize', wake);
     addEventListener('blur', () => { wake(); setTimeout(() => focus(), 400); }); // a tap inside the player only shows up here as lost focus
